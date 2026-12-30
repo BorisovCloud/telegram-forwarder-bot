@@ -23,18 +23,29 @@ def load_string_session():
     if os.path.exists(session_file_path):
         with open(session_file_path, 'r') as f:
             session_string = f.read().strip()
-            print(f"Loaded session: {session_string[:10]}...")  # Log partial session
-            return StringSession(session_string)
+        if not session_string:
+            print("Session file is empty, using a new session.")
+            return StringSession()
+        session = StringSession(session_string)
+        print("Session loaded")
+        return session
     else:
         print("No existing session file found, using a new session.")
         return StringSession()  # Create a new session if no file exists
 
 async def save_string_session(client):
     """Save the StringSession to the file."""
-    session_string = client.session.save()
-    with open(session_file_path, 'w') as f:
-        f.write(session_string)
-    print(f"Session saved: {session_string[:10]}...")  # Log partial session
+    try:
+        session_string = client.session.save()
+        if not session_string:
+            print("Session not saved")
+            return
+        with open(session_file_path, 'w') as f:
+            f.write(session_string)
+    except Exception:
+        print("Session not saved")
+    else:
+        print("Session saved")
 
 def schedule_save(client, loop):
     """Schedule the periodic session save every 10 minutes."""
